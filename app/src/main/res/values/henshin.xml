@@ -20,6 +20,17 @@
         <item name="android:windowLayoutInDisplayCutoutMode">always</item>
     </style>
 
+    <style name="Theme.Setup.Henshin.Light" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/henshin_ground</item>
+        <item name="android:windowSplashScreenBackground">@color/henshin_ground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+    </style>
+
     <style name="Theme.Setup.Henshin.Night" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/henshin_night</item>
         <item name="android:windowSplashScreenBackground">@color/henshin_night</item>
@@ -47,9 +58,14 @@
 
     <!-- The same as in HenshinPalette. -->
     <color name="henshin_night">#06070A</color>
-    <color name="henshin_ground">#F4F7FC</color>
+    <color name="henshin_ground">#F3F6FB</color>
 
     <string name="henshin_welcome_title">Welcome to HenshinOS</string>
+    <string name="henshin_welcome_brand" translatable="false">HenshinOS</string>
+    <string name="henshin_welcome_tagline">Built for clarity and speed.</string>
+    <string name="henshin_choose_language">Choose language</string>
+    <string name="henshin_accessibility">Accessibility</string>
+    <string name="henshin_continue">Continue</string>
     <string name="henshin_hello">Hello</string>
     <string name="henshin_lift_hint">Swipe up to begin</string>
     <string name="henshin_back">Back</string>

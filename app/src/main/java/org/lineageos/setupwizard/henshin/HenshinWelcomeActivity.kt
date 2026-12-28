@@ -8,6 +8,7 @@ package org.lineageos.setupwizard.henshin
 import android.animation.ValueAnimator
 import android.app.admin.DevicePolicyManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -16,54 +17,55 @@ import android.util.Log
 import android.view.View
 import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
+import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResult
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import com.android.internal.R as InternalR
+import com.android.internal.app.LocaleHelper
+import com.android.internal.app.LocalePicker
 import java.util.Locale
+import java.util.concurrent.Executors
 import kotlin.math.PI
 import kotlin.math.sin
 import org.lineageos.setupwizard.ACTION_EMERGENCY_DIAL
 import org.lineageos.setupwizard.R
+import org.lineageos.setupwizard.SetupWizardApp
 import org.lineageos.setupwizard.base.SubBaseActivity
 import org.lineageos.setupwizard.system.DeviceInfoActivity
 import org.lineageos.setupwizard.util.SetupWizardUtils
 
 /**
- * The opening screen. The parts of the letter come together over a dark planet, a greeting melts
- * from one language into the next, and a swipe lifts the planet until its rim is where the next
- * page has it.
+ * The opening screen in Luminous Prism (Light Liquid Glass) style. Opens immediately on clean boot
+ * ahead of GMS pre-setup checks, offers quick language selection, accessibility, emergency call,
+ * device info, and 6-tap QR provisioning on the Orbital Aperture Mark.
  */
 class HenshinWelcomeActivity : SubBaseActivity() {
-    private class Greeting(val tag: String, val hello: String, val hint: String) {
-        val language = if (tag == "zh") "zh-Hans" else Locale(tag).toLanguageTag()
-    }
-
+    private val app by lazy { application as SetupWizardApp }
+    private val locales by lazy { HenshinLocales(this) }
+    private val worker = Executors.newSingleThreadExecutor()
     private val handler = Handler(Looper.getMainLooper())
-    private val pull by lazy { requireViewById<HenshinPullLayout>(R.id.henshin_pull) }
     private val sky by lazy { requireViewById<HenshinSkyView>(R.id.henshin_sky) }
-    private val mark by lazy { requireViewById<HenshinMarkView>(R.id.henshin_mark) }
-    private val wordmark by lazy { requireViewById<HenshinWordmarkView>(R.id.henshin_wordmark) }
-    private val greeting by lazy { requireViewById<HenshinGreetingView>(R.id.henshin_greeting) }
-    private val lift by lazy { requireViewById<HenshinLiftButton>(R.id.henshin_lift) }
-    private val hint by lazy { requireViewById<TextView>(R.id.henshin_hint) }
+    private val emblem by lazy { requireViewById<ImageView>(R.id.henshin_mark_emblem) }
+    private val brand by lazy { requireViewById<TextView>(R.id.henshin_brand) }
+    private val tagline by lazy { requireViewById<TextView>(R.id.henshin_tagline) }
+    private val languagePill by lazy { requireViewById<View>(R.id.henshin_language_pill) }
+    private val languageText by lazy { requireViewById<TextView>(R.id.henshin_language_text) }
+    private val accessibilityBtn by lazy { requireViewById<Button>(R.id.henshin_accessibility) }
+    private val continueBtn by lazy { requireViewById<HenshinButton>(R.id.henshin_continue) }
+    private val emergencyBtn by lazy { requireViewById<Button>(R.id.henshin_emergency) }
     private val chips by lazy { requireViewById<View>(R.id.henshin_chips) }
 
-    private lateinit var greetings: List<Greeting>
-    private var current = 0
-    private var left = 0
-    private var top = 0
-    private var entrance: ValueAnimator? = null
+    private var languages: List<HenshinLocales.Language>? = null
+    private var sheet: HenshinSheet? = null
     private var swaying: ValueAnimator? = null
     private var taps = 0
     private var toast: Toast? = null
-    private var leaving = false
-
-    private val nextGreeting = Runnable { greetNext() }
     private val forgetTaps = Runnable { taps = 0 }
 
     override val layoutResId = R.layout.henshin_welcome
@@ -73,8 +75,6 @@ class HenshinWelcomeActivity : SubBaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // A phone of an organization, also one whose setup was interrupted, needs the screen that
-        // knows about it.
         if (isManagedSetup()) {
             finishAction(RESULT_MANAGED_SETUP)
             return
@@ -82,17 +82,11 @@ class HenshinWelcomeActivity : SubBaseActivity() {
         onSetupStart()
         title = getString(R.string.henshin_welcome_title)
         HenshinPageActivity.reached = 0f
-        onBackPressedDispatcher.addCallback(
-            this,
-            object : OnBackPressedCallback(true) {
-                override fun handleOnBackPressed() = pull.reset(animate = true)
-            },
-        )
-        greetings = greetings()
+
         window.isNavigationBarContrastEnforced = false
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
         }
         ViewCompat.setOnApplyWindowInsetsListener(requireViewById(R.id.henshin_frame)) { view, all
             ->
@@ -101,199 +95,213 @@ class HenshinWelcomeActivity : SubBaseActivity() {
                     WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
                 )
             view.updatePadding(bars.left, bars.top, bars.right, bars.bottom)
-            top = bars.top
             WindowInsetsCompat.CONSUMED
         }
 
-        requireViewById<View>(R.id.henshin_emergency).apply {
+        sky.day = 1f
+        sky.stars = 0f
+        sky.glow = 1f
+        sky.horizon = 1.25f
+
+        brand.useWideFont(weight = 700, width = 108)
+        tagline.useWideFont(weight = 420, width = 102)
+        languageText.useWideFont(weight = 500, width = 102)
+        accessibilityBtn.useWideFont(weight = 560, width = 104)
+
+        emergencyBtn.apply {
             visibility =
                 if (SetupWizardUtils.hasTelephony(this@HenshinWelcomeActivity)) View.VISIBLE
                 else View.INVISIBLE
             setOnClickListener { startSubactivity(Intent(ACTION_EMERGENCY_DIAL)) }
         }
-        requireViewById<View>(R.id.henshin_accessibility).setOnClickListener {
-            startSubactivity(Intent(ACTION_ACCESSIBILITY_SETTINGS))
-        }
         requireViewById<View>(R.id.henshin_info).setOnClickListener {
             startActivity(Intent(this, DeviceInfoActivity::class.java))
         }
-        mark.setOnClickListener { countTap() }
-        lift.setOnClickListener { pull.complete() }
-        greeting.text = greetings[0].hello
-        hint.text = greetings[0].hint
-        hint.useWideFont(weight = 420, width = 106)
-        pull.onPull = ::follow
-        pull.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> follow(pull.pull) }
-        pull.onComplete = ::leave
-        pull.onTouch = ::wake
+        accessibilityBtn.setOnClickListener {
+            startSubactivity(Intent(ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        emblem.setOnClickListener { countTap() }
+        languagePill.setOnClickListener { openLanguagePicker() }
+        continueBtn.setOnClickListener {
+            val current = resources.configuration.locales[0]
+            HenshinLocaleActivity.heard = current.toLanguageTag()
+            onNextPressed()
+        }
 
+        updateLabels()
+        preloadLanguages()
         if (savedInstanceState == null && ValueAnimator.areAnimatorsEnabled()) appear()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        updateLabels()
     }
 
     override fun onResume() {
         super.onResume()
         if (isFinishing) return
-        if (leaving) {
-            // Back from the next page: the planet sinks again.
-            leaving = false
-            pull.reset(animate = true)
-        }
-        wake()
+        updateLabels()
+        startSway()
     }
 
     override fun onPause() {
         super.onPause()
-        rest()
+        stopSway()
     }
 
     override fun onDestroy() {
+        sheet?.dismiss()
         handler.removeCallbacksAndMessages(null)
-        entrance?.cancel()
+        stopSway()
+        worker.shutdownNow()
         super.onDestroy()
     }
 
-    /** Coming back from the emergency dialer or the accessibility settings changes nothing here. */
     override fun onSubactivityResult(activityResult: ActivityResult) = Unit
 
+    private fun updateLabels() {
+        val current = resources.configuration.locales[0]
+        languageText.text = currentDisplayLabel(current)
+        title = getString(R.string.henshin_welcome_title)
+        tagline.setText(R.string.henshin_welcome_tagline)
+        accessibilityBtn.setText(R.string.henshin_accessibility)
+        continueBtn.setText(R.string.henshin_continue)
+        emergencyBtn.setText(R.string.emergency_call)
+    }
+
+    private fun currentDisplayLabel(locale: Locale): String {
+        val langName = HenshinLocales.Language(HenshinLocales.plain(locale)).name
+        val country = locale.country
+        if (country.isNullOrEmpty()) return langName
+        val regionName = LocaleHelper.getDisplayCountry(locale, locale)
+        return if (regionName.isNullOrEmpty() || regionName.equals(langName, ignoreCase = true)) {
+            langName
+        } else {
+            "$langName ($regionName)"
+        }
+    }
+
+    private fun preloadLanguages() {
+        worker.execute {
+            val found = locales.languages()
+            handler.post { languages = found }
+        }
+    }
+
+    private fun openLanguagePicker() {
+        if (sheet?.isShowing == true) return
+        val currentLocale = resources.configuration.locales[0]
+        val current = HenshinLocales.Language(HenshinLocales.plain(currentLocale))
+        val found = languages
+        if (found == null) {
+            worker.execute {
+                val loaded = locales.languages()
+                handler.post {
+                    languages = loaded
+                    if (!isFinishing) showLanguageSheet(current, loaded)
+                }
+            }
+            return
+        }
+        showLanguageSheet(current, found)
+    }
+
+    private fun showLanguageSheet(
+        current: HenshinLocales.Language,
+        found: List<HenshinLocales.Language>,
+    ) {
+        val suggested = locales.suggested(current, HenshinLocaleActivity.heard, SUGGESTED_COUNT)
+        val suggestedIds = suggested.map { it.id }.toSet()
+        val near = getString(InternalR.string.language_picker_section_suggested)
+        val rest = getString(InternalR.string.language_picker_section_all)
+
+        fun entry(lang: HenshinLocales.Language, section: String) =
+            HenshinSheet.Entry(
+                id = lang.id,
+                name = lang.name,
+                note = lang.translated().takeIf { lang.id != current.id && it != lang.name },
+                section = section,
+                terms = lang.locale.getDisplayName(Locale.ENGLISH) + " " + lang.id,
+            )
+
+        val entries =
+            suggested.map { entry(it, near) } +
+                found.filter { it.id !in suggestedIds }.map { entry(it, rest) }
+
+        sheet =
+            HenshinSheet(
+                    context = this,
+                    palette = HenshinPalette(1f),
+                    title = getString(R.string.henshin_choose_language),
+                    entries = entries,
+                    chosen = current.id,
+                ) { picked ->
+                    found.find { it.id == picked.id }?.let(::applyLanguage)
+                }
+                .also { it.show() }
+    }
+
+    private fun applyLanguage(language: HenshinLocales.Language) {
+        app.ignoreSimLocale = true
+        HenshinLocaleActivity.heard = language.id
+        worker.execute {
+            val nextLocale = locales.regionFor(language, null)
+            runCatching { LocalePicker.updateLocale(nextLocale) }
+                .onFailure { Log.e(TAG, "Could not change the language", it) }
+        }
+    }
+
     private fun appear() {
-        val parts = listOf(chips, greeting, lift, hint)
-        parts.forEach { it.alpha = 0f }
-        entrance =
+        val items = listOf(emblem, brand, tagline, languagePill, accessibilityBtn, continueBtn)
+        val rise = 18 * resources.displayMetrics.density
+        chips.alpha = 0f
+        chips.animate().alpha(1f).setStartDelay(180).setDuration(420).start()
+        items.forEachIndexed { index, view ->
+            view.alpha = 0f
+            view.translationY = rise
+            if (view === emblem) {
+                view.scaleX = 0.88f
+                view.scaleY = 0.88f
+            }
+            view
+                .animate()
+                .alpha(1f)
+                .translationY(0f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setStartDelay(60L + index * 55L)
+                .setDuration(520)
+                .setInterpolator(EASE)
+                .start()
+        }
+    }
+
+    private fun startSway() {
+        if (swaying != null || !ValueAnimator.areAnimatorsEnabled()) return
+        swaying =
             ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = ENTRANCE_MS
+                duration = SWAY_MS
+                repeatCount = ValueAnimator.INFINITE
                 interpolator = LinearInterpolator()
-                addUpdateListener { animator ->
-                    val at = animator.animatedValue as Float
-                    fun part(from: Float, to: Float) =
-                        EASE.getInterpolation(((at - from) / (to - from)).coerceIn(0f, 1f))
-                    sky.glow = part(0f, .45f)
-                    sky.stars = part(.1f, .7f)
-                    mark.formed = ((at - .08f) / .56f).coerceIn(0f, 1f)
-                    wordmark.written = part(.54f, .88f)
-                    if (pull.pull == 0f) parts.forEach { it.alpha = part(.74f, 1f) }
+                addUpdateListener {
+                    val turn = (it.animatedValue as Float) * 2 * PI
+                    sky.focus = .5f + .16f * sin(turn).toFloat()
                 }
                 start()
             }
-        sky.glow = 0f
-        sky.stars = 0f
-        mark.formed = 0f
-        wordmark.written = 0f
     }
 
-    /** Everything that moves by itself, for a while. Then the screen comes to rest. */
-    private fun wake() {
-        left = greetings.size * ROUNDS
-        mark.circle(true)
-        lift.invite(true)
-        if (swaying == null && ValueAnimator.areAnimatorsEnabled()) {
-            swaying =
-                ValueAnimator.ofFloat(0f, 1f).apply {
-                    duration = SWAY_MS
-                    repeatCount = ValueAnimator.INFINITE
-                    interpolator = LinearInterpolator()
-                    addUpdateListener {
-                        // The sky is the largest surface, so it moves at half the frame rate.
-                        if (skip()) return@addUpdateListener
-                        val turn = (it.animatedValue as Float) * 2 * PI
-                        sky.focus = .5f + .17f * sin(turn).toFloat()
-                    }
-                    start()
-                }
-        }
-        handler.removeCallbacks(nextGreeting)
-        handler.postDelayed(nextGreeting, if (entrance?.isRunning == true) FIRST_MS else HOLD_MS)
-    }
-
-    private var odd = false
-
-    private fun skip(): Boolean {
-        odd = !odd
-        return odd
-    }
-
-    private fun rest() {
-        handler.removeCallbacks(nextGreeting)
-        mark.circle(false)
-        lift.invite(false)
+    private fun stopSway() {
         swaying?.cancel()
         swaying = null
-    }
-
-    private fun greetNext() {
-        if (pull.pull > 0f) {
-            handler.postDelayed(nextGreeting, HOLD_MS)
-            return
-        }
-        if (--left <= 0 && current == 0) {
-            rest()
-            return
-        }
-        current = (current + 1) % greetings.size
-        val next = greetings[current]
-        greeting.morphTo(next.hello)
-        if (ValueAnimator.areAnimatorsEnabled()) {
-            hint
-                .animate()
-                .alpha(0f)
-                .setDuration(260)
-                .withEndAction {
-                    hint.text = next.hint
-                    if (pull.pull == 0f) hint.animate().alpha(1f).setDuration(360).start()
-                }
-                .start()
-        } else {
-            hint.text = next.hint
-        }
-        handler.postDelayed(nextGreeting, HOLD_MS)
-    }
-
-    /** [value] is how far the planet has been lifted. */
-    private fun follow(value: Float) {
-        if (sky.height == 0) return
-        if (value > 0f) {
-            entrance?.end()
-            hint.animate().cancel()
-            hint.text = greetings[current].hint
-        }
-        val rise = value * value * (3 - 2 * value)
-        val end = HenshinPageActivity.restingHorizon(sky, top)
-        sky.horizon = HORIZON + (end - HORIZON) * rise
-        sky.stars = 1f - value
-
-        // The mark shrinks into the place it has in the bar of the pages.
-        val bar = requireViewById<View>(R.id.henshin_mark_target)
-        val scale = 1f + (bar.width.toFloat() / mark.width - 1f) * rise
-        mark.scaleX = scale
-        mark.scaleY = scale
-        val home = wordmark.top - MARK_OVER_DP * resources.displayMetrics.density
-        val goal = bar.top + bar.height / 2f - mark.top - mark.height / 2f
-        mark.translationY = home + (goal - home) * rise
-        mark.wide = 1f + .5f * rise
-
-        val up = -value * 90 * resources.displayMetrics.density
-        wordmark.translationY = up
-        greeting.translationY = up
-        lift.translationY = up * 2.2f
-        if (entrance?.isRunning == true) return
-        val fade = (1f - value * 2.6f).coerceIn(0f, 1f)
-        listOf(wordmark, greeting, chips, hint).forEach { it.alpha = fade }
-        lift.alpha = (1f - value * 1.5f).coerceIn(0f, 1f)
-    }
-
-    private fun leave() {
-        if (leaving) return
-        leaving = true
-        rest()
-        // Whoever begins at a greeting probably understands it.
-        HenshinLocaleActivity.heard = greetings[current].language
-        onNextPressed()
     }
 
     override fun onNextPressed() {
         if (!HenshinPreview.next(this)) nextAction(RESULT_OK)
     }
 
-    /** Six taps on the mark read the code of an organization, as on the screen this replaces. */
+    /** Six taps on the mark launch QR work-device provisioning. */
     private fun countTap() {
         taps++
         handler.removeCallbacks(forgetTaps)
@@ -330,17 +338,6 @@ class HenshinWelcomeActivity : SubBaseActivity() {
             .getOrDefault(false)
     }
 
-    /** The language of the system comes first and is the one the screen rests on. */
-    private fun greetings(): List<Greeting> {
-        val own =
-            Greeting(
-                resources.configuration.locales[0].language,
-                getString(R.string.henshin_hello),
-                getString(R.string.henshin_lift_hint),
-            )
-        return listOf(own) + WORLD.filter { it.tag != own.tag && it.hello != own.hello }
-    }
-
     override fun applyForwardTransition() = fade(OVERRIDE_TRANSITION_OPEN)
 
     private companion object {
@@ -352,32 +349,10 @@ class HenshinWelcomeActivity : SubBaseActivity() {
         const val RESULT_MANAGED_SETUP = 130
         const val DPC_DOWNLOADED = "managed_provisioning_dpc_downloaded"
 
-        const val HORIZON = .775f
-        /** The room for the mark over the wordmark, as in the layout. */
-        const val MARK_OVER_DP = 186f
-        const val ENTRANCE_MS = 3600L
-        const val FIRST_MS = 5600L
-        const val HOLD_MS = 2700L
+        const val SUGGESTED_COUNT = 5
         const val SWAY_MS = 14000L
-        const val ROUNDS = 3
         const val TAPS = 6
         const val TAP_MS = 1500L
-        val EASE = PathInterpolator(.2f, .8f, .2f, 1f)
-
-        val WORLD =
-            listOf(
-                Greeting("in", "Halo", "Geser ke atas untuk mulai"),
-                Greeting("en", "Hello", "Swipe up to begin"),
-                Greeting("ja", "こんにちは", "上にスワイプして開始"),
-                Greeting("es", "Hola", "Desliza hacia arriba para empezar"),
-                Greeting("ar", "مرحبًا", "مرّر سريعًا للأعلى للبدء"),
-                Greeting("ko", "안녕하세요", "위로 스와이프하여 시작"),
-                Greeting("fr", "Bonjour", "Balayez vers le haut pour commencer"),
-                Greeting("hi", "नमस्ते", "शुरू करने के लिए ऊपर स्वाइप करें"),
-                Greeting("zh", "你好", "向上滑动即可开始"),
-                Greeting("pt", "Olá", "Deslize para cima para começar"),
-                Greeting("ru", "Привет", "Проведите вверх, чтобы начать"),
-                Greeting("vi", "Xin chào", "Vuốt lên để bắt đầu"),
-            )
+        val EASE = PathInterpolator(.16f, 1f, .3f, 1f)
     }
 }

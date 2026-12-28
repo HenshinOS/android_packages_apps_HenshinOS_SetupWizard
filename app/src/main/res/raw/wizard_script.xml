@@ -15,9 +15,6 @@
 <WizardScript xmlns:wizard="http://schemas.android.com/apk/res/com.google.android.setupwizard"
     wizard:version="2">
     <WizardAction
-        id="oem_pre_setup"
-        wizard:uri="intent:#Intent;action=com.android.setupwizard.OEM_PRE_SETUP;end" />
-    <WizardAction
         id="henshin_welcome"
         wizard:uri="intent:#Intent;package=org.lineageos.setupwizard;action=org.lineageos.setupwizard.HENSHIN_WELCOME;end">
         <result
@@ -33,6 +30,11 @@
     <WizardAction
         id="henshin_locale"
         wizard:uri="intent:#Intent;package=org.lineageos.setupwizard;action=org.lineageos.setupwizard.HENSHIN_LOCALE;end">
+        <result wizard:action="oem_pre_setup" />
+    </WizardAction>
+    <WizardAction
+        id="oem_pre_setup"
+        wizard:uri="intent:#Intent;action=com.android.setupwizard.OEM_PRE_SETUP;end">
         <result wizard:action="check_user_unlock" />
     </WizardAction>
     <!-- Only for devices of an organization, see HenshinWelcomeActivity. -->

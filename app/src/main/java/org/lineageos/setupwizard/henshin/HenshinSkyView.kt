@@ -112,7 +112,18 @@ half4 main(float2 p) {
         float h = clamp(p.y / max(horizon, 1.0), 0.0, 1.0);
         float3 night = mix(float3(0.016, 0.020, 0.031), float3(0.026, 0.040, 0.072), h * h);
         float3 dusk = mix(float3(0.11, 0.14, 0.30), float3(0.42, 0.32, 0.46), h * h);
-        float3 noon = mix(float3(0.70, 0.83, 0.995), float3(0.93, 0.965, 1.0), h);
+        float3 noon = mix(float3(0.955, 0.968, 0.988), float3(0.975, 0.985, 0.996), h);
+        // Luminous Prism diagonal glass caustics for light mode.
+        float2 uv = p / max(size, float2(1.0));
+        float drift = (focus / max(size.x, 1.0) - 0.5) * 0.22;
+        float d1 = (uv.y - (0.34 - uv.x * 0.42 + drift)) / 0.19;
+        float d2 = (uv.y - (0.68 - uv.x * 0.28 - drift * 0.7)) / 0.23;
+        float d3 = (uv.y - (0.96 - uv.x * 0.36 + drift * 0.5)) / 0.28;
+        float ds = (uv.y - (0.50 - uv.x * 0.35)) / 0.08;
+        noon = mix(noon, float3(0.84, 0.93, 0.99), exp(-d1 * d1) * 0.52);
+        noon = mix(noon, float3(0.88, 0.91, 0.985), exp(-d2 * d2) * 0.48);
+        noon = mix(noon, float3(0.79, 0.90, 0.99), exp(-d3 * d3) * 0.42);
+        noon = mix(noon, float3(1.0, 1.0, 1.0), exp(-ds * ds) * 0.45);
         color = day < 0.5 ? mix(night, dusk, day * 2.0) : mix(dusk, noon, day * 2.0 - 1.0);
         float wide = exp(-d / 78.0);
         if (stars > 0.0 && day < 1.0) {

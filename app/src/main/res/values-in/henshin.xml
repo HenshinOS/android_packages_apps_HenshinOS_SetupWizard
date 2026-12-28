@@ -5,6 +5,10 @@
 -->
 <resources>
     <string name="henshin_welcome_title">Selamat datang di HenshinOS</string>
+    <string name="henshin_welcome_tagline">Dirancang untuk jernih dan cepat.</string>
+    <string name="henshin_choose_language">Pilih bahasa</string>
+    <string name="henshin_accessibility">Aksesibilitas</string>
+    <string name="henshin_continue">Lanjutkan</string>
     <string name="henshin_hello">Halo</string>
     <string name="henshin_lift_hint">Geser ke atas untuk mulai</string>
     <string name="henshin_back">Kembali</string>

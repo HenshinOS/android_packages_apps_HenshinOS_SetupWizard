@@ -163,9 +163,14 @@ class HenshinFinishActivity : BaseSetupWizardActivity() {
         mark.translationY = home + (goal - home) * rise
         mark.wide = 1f + .5f * rise
         mark.day = sky.day
+        val colors = HenshinPalette(sky.day)
+        word.setTextColor(colors.accent)
+        heading.setTextColor(colors.ink)
+        hint.setTextColor(colors.inkSoft)
+        enter.setTextColor(colors.accent)
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = sky.day > .67f
-            isAppearanceLightNavigationBars = sky.day > .67f
+            isAppearanceLightStatusBars = colors.isBright
+            isAppearanceLightNavigationBars = colors.isBright
         }
         val shown = ((.45f - value) / .45f).coerceIn(0f, 1f)
         val down = (1f - shown) * 24 * resources.displayMetrics.density

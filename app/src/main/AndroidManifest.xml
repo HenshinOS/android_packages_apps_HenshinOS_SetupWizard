@@ -319,8 +319,8 @@
         <activity
             android:name=".henshin.HenshinWelcomeActivity"
             android:label="@string/henshin_welcome_title"
-            android:theme="@style/Theme.Setup.Henshin.Night"
-            android:configChanges="mcc|mnc|uiMode|assetsPaths"
+            android:theme="@style/Theme.Setup.Henshin.Light"
+            android:configChanges="mcc|mnc|uiMode|fontScale|assetsPaths|locale|layoutDirection"
             android:immersive="true"
             android:exported="true"
             android:windowSoftInputMode="stateAlwaysHidden">
