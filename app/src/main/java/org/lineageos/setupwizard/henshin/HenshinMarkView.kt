@@ -15,12 +15,15 @@ import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.PathParser
+import org.lineageos.setupwizard.R
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -69,10 +72,10 @@ internal class HenshinMarkPainter {
                     ring.right,
                     0f,
                     intArrayOf(
-                        0xFF6DB3FF.toInt(),
-                        0xFF23508F.toInt(),
-                        0xFF4C9BFF.toInt(),
-                        0xFF9CCBFF.toInt(),
+                        0xFF14B8A6.toInt(),
+                        0xFF1D4ED8.toInt(),
+                        0xFF2563EB.toInt(),
+                        0xFF2DD4BF.toInt(),
                     ),
                     floatArrayOf(0f, .3f, .7f, 1f),
                     Shader.TileMode.CLAMP,
@@ -110,6 +113,9 @@ internal class HenshinMarkPainter {
     /** From 0, with the parts out in space, to 1, when they have become the letter. */
     var formed = 1f
 
+    /** Optional Orbital Aperture Mark emblem drawn in place of the legacy metal H. */
+    var emblem: Drawable? = null
+
     init {
         sheen.shader = sheenShader
         day = 0f
@@ -125,6 +131,19 @@ internal class HenshinMarkPainter {
 
     /** [sheenX] is where a bright band crosses the metal, if any. */
     fun drawLetter(canvas: Canvas, sheenX: Float?) {
+        emblem?.let { d ->
+            val p = formed.coerceIn(0f, 1f)
+            if (p <= 0f) return
+            val eased = p * p * (3f - 2f * p)
+            val s = 0.88f + 0.12f * eased
+            val saved = canvas.save()
+            canvas.scale(s, s, 200f, 110f)
+            d.alpha = (255 * eased).toInt()
+            d.setBounds(100, 10, 300, 210)
+            d.draw(canvas)
+            canvas.restoreToCount(saved)
+            return
+        }
         pieces.forEachIndexed { index, piece ->
             val part = (formed * (1f + STAGGER * 2) - index * STAGGER).coerceIn(0f, 1f)
             val left = 1f - part * part * (3f - 2f * part)
@@ -198,7 +217,7 @@ internal class HenshinMarkPainter {
         canvas.restoreToCount(saved)
     }
 
-    private fun glowColor() = ColorUtils.blendARGB(0xFF4C9BFF.toInt(), 0xFF1E6FE0.toInt(), day)
+    private fun glowColor() = ColorUtils.blendARGB(0xFF14B8A6.toInt(), 0xFF1D4ED8.toInt(), day)
 
     companion object {
         const val WIDTH = 400f
@@ -258,7 +277,10 @@ internal class HenshinMarkPainter {
 
 /** The mark of a page. It shows how far the setup has come, or it lets the light circle. */
 class HenshinMarkView(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
-    private val painter = HenshinMarkPainter()
+    private val painter =
+        HenshinMarkPainter().apply {
+            emblem = ContextCompat.getDrawable(context, R.drawable.henshin_orbital_mark)
+        }
     private var angle = REST
     private var circling: ValueAnimator? = null
     private var filling: ValueAnimator? = null
