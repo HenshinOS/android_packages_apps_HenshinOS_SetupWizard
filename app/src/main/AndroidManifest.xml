@@ -196,6 +196,7 @@
         <activity
             android:name=".system.DeviceInfoActivity"
             android:configChanges="mcc|mnc"
+            android:directBootAware="true"
             android:exported="false"
             android:windowSoftInputMode="stateAlwaysHidden" />
 
@@ -321,6 +322,7 @@
             android:label="@string/henshin_welcome_title"
             android:theme="@style/Theme.Setup.Henshin.Light"
             android:configChanges="mcc|mnc|uiMode|fontScale|assetsPaths|locale|layoutDirection"
+            android:directBootAware="true"
             android:immersive="true"
             android:exported="true"
             android:windowSoftInputMode="stateAlwaysHidden">
@@ -335,6 +337,7 @@
             android:label="@string/setup_locale"
             android:theme="@style/Theme.Setup.Henshin"
             android:configChanges="mcc|mnc|uiMode|fontScale|assetsPaths|locale|layoutDirection"
+            android:directBootAware="true"
             android:immersive="true"
             android:exported="true"
             android:windowSoftInputMode="stateAlwaysHidden">

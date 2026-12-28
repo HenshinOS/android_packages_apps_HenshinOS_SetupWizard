@@ -13,6 +13,7 @@
     adb shell am to-intent-uri -a com.android.setupwizard.WELCOME -f 0x10000000 \-\-ez firstRun true
 -->
 <WizardScript xmlns:wizard="http://schemas.android.com/apk/res/com.google.android.setupwizard"
+    wizard:firstAction="henshin_welcome"
     wizard:version="2">
     <WizardAction
         id="henshin_welcome"
