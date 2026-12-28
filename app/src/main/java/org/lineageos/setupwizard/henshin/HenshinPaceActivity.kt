@@ -176,8 +176,11 @@ class HenshinPaceActivity : HenshinPageActivity() {
         HenshinNavigation.save(this, HenshinNavigation.suggested(this), showsHint = true)
         nextAction(RESULT_FAST)
         // After the request for the next page, because the change of the theme reaches all of them.
-        if (!restored && !HenshinPalette.isNight(this)) {
-            getSystemService(UiModeManager::class.java).setNightModeActivated(true)
+        if (!restored) {
+            HenshinPalette.chosenDay = true
+            if (HenshinPalette.isNight(this)) {
+                getSystemService(UiModeManager::class.java).setNightModeActivated(false)
+            }
         }
     }
 

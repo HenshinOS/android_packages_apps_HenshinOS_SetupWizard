@@ -107,12 +107,12 @@ class HenshinRow(context: Context, attrs: AttributeSet? = null) : LinearLayout(c
         val column = LinearLayout(context).apply { orientation = VERTICAL }
         name.useWideFont(weight = 520, width = 104)
         name.textAlignment = TEXT_ALIGNMENT_VIEW_START
-        // The name of a language keeps the side of the others, whichever way it is written.
-        name.textDirection = TEXT_DIRECTION_LOCALE
+        // Keep every language name on the same side regardless of script direction.
+        name.textDirection = TEXT_DIRECTION_FIRST_STRONG_LTR
         note.textAlignment = TEXT_ALIGNMENT_VIEW_START
         note.visibility = GONE
-        column.addView(name)
-        column.addView(note)
+        column.addView(name, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        column.addView(note, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         addView(column, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         value.visibility = GONE
         value.maxLines = 2

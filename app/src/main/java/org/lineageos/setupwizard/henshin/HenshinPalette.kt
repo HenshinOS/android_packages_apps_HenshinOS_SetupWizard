@@ -55,11 +55,15 @@ internal class HenshinPalette(val day: Float, private val turn: Float = side(day
 
         fun side(day: Float) = if (day > TURN) 1f else 0f
 
+        /** Explicit theme choice made inside OOBE; null defaults all pages to Light Liquid Glass. */
+        internal var chosenDay: Boolean? = null
+
         fun isNight(context: Context) =
             context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
                 Configuration.UI_MODE_NIGHT_YES
 
-        fun dayOf(context: Context) = if (isNight(context)) 0f else 1f
+        fun dayOf(@Suppress("UNUSED_PARAMETER") context: Context) =
+            if (chosenDay == false) 0f else 1f
     }
 }
 

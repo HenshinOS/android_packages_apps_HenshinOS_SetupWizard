@@ -48,7 +48,7 @@
     <string name="henshin_pace_own">Atur sendiri</string>
     <string name="henshin_pace_own_note">Tiga halaman singkat untuk mencoba-coba</string>
     <string name="henshin_pace_look">Siang atau malam</string>
-    <string name="henshin_pace_look_fast">Gelap, ukuran teks tetap seperti sekarang</string>
+    <string name="henshin_pace_look_fast">Terang, ukuran teks tetap seperti sekarang</string>
     <string name="henshin_pace_look_own">Pilih tema dan ukuran teks</string>
     <string name="henshin_pace_kept">Sesuai cadangan Anda</string>
     <string name="henshin_pace_sky_fast">%s, kaca 50%%</string>

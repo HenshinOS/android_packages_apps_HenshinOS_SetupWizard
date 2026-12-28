@@ -64,11 +64,11 @@ abstract class HenshinPageActivity : BaseSetupWizardActivity() {
     protected val pageTexts: List<View>
         get() = listOf(heading, summary, next)
 
-    internal var palette = HenshinPalette(0f)
+    internal var palette = HenshinPalette(1f)
         private set
 
-    private var side = 0f
-    private var sideGoal = 0f
+    private var side = 1f
+    private var sideGoal = 1f
     private var turning: ValueAnimator? = null
 
     override val layoutResId = R.layout.henshin_page

@@ -10,13 +10,15 @@
     <dimen name="henshin_mark_height">51dp</dimen>
     <dimen name="henshin_mark_top">8dp</dimen>
 
-    <!-- The pages draw their own ground and color everything on it themselves. -->
-    <style name="Theme.Setup.Henshin" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:windowBackground">@color/henshin_ground</item>
-        <item name="android:windowSplashScreenBackground">@color/henshin_ground</item>
+    <!-- The pages draw their own ground and default to Light Liquid Glass. -->
+    <style name="Theme.Setup.Henshin" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/henshin_oobe_ground</item>
+        <item name="android:windowSplashScreenBackground">@color/henshin_oobe_ground</item>
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowLayoutInDisplayCutoutMode">always</item>
     </style>
 
@@ -59,6 +61,7 @@
     <!-- The same as in HenshinPalette. -->
     <color name="henshin_night">#06070A</color>
     <color name="henshin_ground">#F3F6FB</color>
+    <color name="henshin_oobe_ground">#F3F6FB</color>
 
     <string name="henshin_welcome_title">Welcome to HenshinOS</string>
     <string name="henshin_welcome_brand" translatable="false">HenshinOS</string>
@@ -108,7 +111,7 @@
     <string name="henshin_pace_own">My own way</string>
     <string name="henshin_pace_own_note">Three short pages to try things out</string>
     <string name="henshin_pace_look">Day or night</string>
-    <string name="henshin_pace_look_fast">Dark, with the text size as it is</string>
+    <string name="henshin_pace_look_fast">Light, with the text size as it is</string>
     <string name="henshin_pace_look_own">Choose the theme and the text size</string>
     <string name="henshin_pace_kept">As in your backup</string>
     <!-- %s is the name of a wallpaper -->

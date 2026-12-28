@@ -74,7 +74,7 @@ class HenshinAppearanceActivity : HenshinPageActivity() {
             orbit.set(day, animate = true)
             choose(day, if (day) black else id == R.id.henshin_mode_black)
         }
-        val day = !HenshinPalette.isNight(this)
+        val day = HenshinPalette.dayOf(this) > .5f
         orbit.set(day, animate = false)
         check(day)
 
@@ -128,6 +128,7 @@ class HenshinAppearanceActivity : HenshinPageActivity() {
     }
 
     private fun choose(day: Boolean, pureBlack: Boolean) {
+        HenshinPalette.chosenDay = day
         if (pureBlack != black) {
             black = pureBlack
             LineageSettings.Secure.putInt(
@@ -173,7 +174,7 @@ class HenshinAppearanceActivity : HenshinPageActivity() {
     }
 
     override fun onConfigured() {
-        val day = !HenshinPalette.isNight(this)
+        val day = HenshinPalette.dayOf(this) > .5f
         // The change often is our own, and the light is still on its way.
         if (choices.checkedRadioButtonId == R.id.henshin_mode_light != day) {
             check(day)
