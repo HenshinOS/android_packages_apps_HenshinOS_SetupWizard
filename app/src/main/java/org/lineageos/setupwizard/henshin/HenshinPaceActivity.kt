@@ -71,9 +71,9 @@ class HenshinPaceActivity : HenshinPageActivity() {
             getString(R.string.henshin_metrics),
             getString(R.string.henshin_metrics_note, getString(R.string.os_name)),
         )
-        // Nothing is sent before somebody has said yes.
-        metrics.isChosen = SetupWizardApp.settingsBundle.getBoolean(KEY_SEND_METRICS, false)
-        metrics.visibility = if (SetupWizardUtils.isOwner()) View.VISIBLE else View.GONE
+        metrics.isChosen = false
+        metrics.visibility = View.GONE
+        SetupWizardApp.settingsBundle.putBoolean(KEY_SEND_METRICS, false)
         showBackup()
         showParts()
     }
@@ -166,7 +166,7 @@ class HenshinPaceActivity : HenshinPageActivity() {
             return
         }
         if (SetupWizardUtils.isOwner()) {
-            SetupWizardApp.settingsBundle.putBoolean(KEY_SEND_METRICS, metrics.isChosen)
+            SetupWizardApp.settingsBundle.putBoolean(KEY_SEND_METRICS, false)
         }
         if (!isFast) {
             super.onNextPressed()
