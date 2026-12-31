@@ -26,15 +26,23 @@
     <string name="henshin_sample_text">Beginilah tampilan teks di aplikasi Anda. Besarkan sampai nyaman dibaca.</string>
 
     <!-- Nama latar -->
-    <string name="henshin_wallpaper_horizon">Cakrawala</string>
-    <string name="henshin_wallpaper_dawn">Fajar</string>
+    <string name="henshin_wallpaper_ribbon">Pita</string>
+    <string name="henshin_wallpaper_petals">Kelopak</string>
     <string name="henshin_wallpaper_orbit">Orbit</string>
-    <string name="henshin_wallpaper_flow">Arus</string>
-    <string name="henshin_wallpaper_noon">Siang</string>
+    <string name="henshin_wallpaper_waves">Ombak</string>
+    <string name="henshin_wallpaper_drops">Tetes</string>
+    <string name="henshin_wallpaper_horizon">Cakrawala</string>
     <string name="henshin_wallpaper_current">Latar Anda</string>
 
     <string name="henshin_style_title">Kaca dan latar</string>
-    <string name="henshin_style_summary">Pilih langit Anda, lalu geser kacanya.</string>
+    <string name="henshin_style_summary">Pilih latar, lalu geser kacanya.</string>
+    <string name="henshin_look_title">Jam dan ikon</string>
+    <string name="henshin_look_summary">Bisa diganti lagi kapan saja.</string>
+    <string name="henshin_look_clock">Jam di layar kunci</string>
+    <string name="henshin_look_icons">Ikon aplikasi</string>
+    <string name="henshin_icons_color">Berwarna</string>
+    <string name="henshin_icons_glass">Kaca</string>
+    <string name="henshin_icons_wallpaper">Latar</string>
     <string name="henshin_wallpaper">Latar</string>
     <string name="henshin_glass_label">Kaca di Setelan</string>
     <string name="henshin_glass_clear">Jernih</string>
@@ -46,13 +54,13 @@
     <string name="henshin_pace_fast">Cepat</string>
     <string name="henshin_pace_fast_note">Tampilan khas HenshinOS, siap dalam satu langkah</string>
     <string name="henshin_pace_own">Atur sendiri</string>
-    <string name="henshin_pace_own_note">Tiga halaman singkat untuk mencoba-coba</string>
+    <string name="henshin_pace_own_note">Empat halaman singkat untuk mencoba-coba</string>
     <string name="henshin_pace_look">Siang atau malam</string>
     <string name="henshin_pace_look_fast">Terang, ukuran teks tetap seperti sekarang</string>
     <string name="henshin_pace_look_own">Pilih tema dan ukuran teks</string>
     <string name="henshin_pace_kept">Sesuai cadangan Anda</string>
     <string name="henshin_pace_sky_fast">%s, kaca 50%%</string>
-    <string name="henshin_pace_sky_own">Pilih langit dan kejernihan kaca</string>
+    <string name="henshin_pace_sky_own">Pilih latar dan kejernihan kaca</string>
     <string name="henshin_pace_navigation_own">Coba keduanya dulu di ponsel mini</string>
     <string name="henshin_pace_note">Kedua pilihan tidak mengubah setelan lokasi.</string>
     <string name="henshin_backup">Pulihkan cadangan Seedvault</string>

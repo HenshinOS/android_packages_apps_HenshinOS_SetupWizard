@@ -38,7 +38,7 @@ class HenshinNavigationActivity : HenshinPageActivity() {
     override val titleResId = R.string.henshin_navigation_title
     override val summaryResId = R.string.henshin_navigation_summary
     override val contentResId = R.layout.henshin_navigation
-    override val step = .90f
+    override val step = .92f
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

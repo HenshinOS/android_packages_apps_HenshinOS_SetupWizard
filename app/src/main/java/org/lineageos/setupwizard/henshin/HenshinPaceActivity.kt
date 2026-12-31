@@ -114,7 +114,7 @@ class HenshinPaceActivity : HenshinPageActivity() {
         )
         val wallpaper =
             if (HenshinWallpaper.isChosen(this)) R.string.henshin_wallpaper_current
-            else HenshinWallpaper.HORIZON.title
+            else HenshinWallpaper.RIBBON.title
         sky.set(
             getString(R.string.henshin_style_title),
             if (isFast) getString(R.string.henshin_pace_sky_fast, getString(wallpaper))

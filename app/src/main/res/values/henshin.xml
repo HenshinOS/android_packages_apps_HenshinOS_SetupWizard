@@ -88,15 +88,23 @@
     <string name="henshin_sample_text">This is how texts look in your apps. Make them as large as you like.</string>
 
     <!-- The names of the wallpapers -->
-    <string name="henshin_wallpaper_horizon">Horizon</string>
-    <string name="henshin_wallpaper_dawn">Dawn</string>
+    <string name="henshin_wallpaper_ribbon">Ribbon</string>
+    <string name="henshin_wallpaper_petals">Petals</string>
     <string name="henshin_wallpaper_orbit">Orbit</string>
-    <string name="henshin_wallpaper_flow">Flow</string>
-    <string name="henshin_wallpaper_noon">Noon</string>
+    <string name="henshin_wallpaper_waves">Waves</string>
+    <string name="henshin_wallpaper_drops">Drops</string>
+    <string name="henshin_wallpaper_horizon">Horizon</string>
     <string name="henshin_wallpaper_current">Your wallpaper</string>
 
     <string name="henshin_style_title">Glass and wallpaper</string>
-    <string name="henshin_style_summary">Choose your sky, then move the glass over it.</string>
+    <string name="henshin_style_summary">Choose a wallpaper, then move the glass over it.</string>
+    <string name="henshin_look_title">Clock and icons</string>
+    <string name="henshin_look_summary">You can change them again at any time.</string>
+    <string name="henshin_look_clock">Clock of the lock screen</string>
+    <string name="henshin_look_icons">App icons</string>
+    <string name="henshin_icons_color">Color</string>
+    <string name="henshin_icons_glass">Glass</string>
+    <string name="henshin_icons_wallpaper">Wallpaper</string>
     <string name="henshin_wallpaper">Wallpaper</string>
     <string name="henshin_glass_label">Glass in Settings</string>
     <string name="henshin_glass_clear">Clear</string>
@@ -109,14 +117,14 @@
     <string name="henshin_pace_fast">Quick</string>
     <string name="henshin_pace_fast_note">The look of HenshinOS, ready in one step</string>
     <string name="henshin_pace_own">My own way</string>
-    <string name="henshin_pace_own_note">Three short pages to try things out</string>
+    <string name="henshin_pace_own_note">Four short pages to try things out</string>
     <string name="henshin_pace_look">Day or night</string>
     <string name="henshin_pace_look_fast">Light, with the text size as it is</string>
     <string name="henshin_pace_look_own">Choose the theme and the text size</string>
     <string name="henshin_pace_kept">As in your backup</string>
     <!-- %s is the name of a wallpaper -->
     <string name="henshin_pace_sky_fast">%s, glass at 50%%</string>
-    <string name="henshin_pace_sky_own">Choose a sky and how clear the glass is</string>
+    <string name="henshin_pace_sky_own">Choose a wallpaper and how clear the glass is</string>
     <string name="henshin_pace_navigation_own">Try both on a small phone first</string>
     <string name="henshin_pace_note">Neither choice changes your location settings.</string>
     <string name="henshin_backup">Restore a Seedvault backup</string>

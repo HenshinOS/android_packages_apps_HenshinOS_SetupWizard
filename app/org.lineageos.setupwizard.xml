@@ -15,6 +15,7 @@
         <permission name="android.permission.SET_TIME" />
         <permission name="android.permission.SET_TIME_ZONE" />
         <permission name="android.permission.STATUS_BAR" />
+        <permission name="android.permission.READ_WALLPAPER_INTERNAL" />
         <permission name="android.permission.WRITE_SECURE_SETTINGS" />
     </privapp-permissions>
 </permissions>

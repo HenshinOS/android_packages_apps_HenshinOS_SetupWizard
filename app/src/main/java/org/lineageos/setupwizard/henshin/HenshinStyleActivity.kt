@@ -54,7 +54,7 @@ class HenshinStyleActivity : HenshinPageActivity() {
     override val titleResId = R.string.henshin_style_title
     override val summaryResId = R.string.henshin_style_summary
     override val contentResId = R.layout.henshin_style
-    override val step = .84f
+    override val step = .82f
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -117,8 +117,8 @@ class HenshinStyleActivity : HenshinPageActivity() {
             if (!HenshinWallpaper.isChosen(this)) emptyList()
             else listOf(Sky(null, R.string.henshin_wallpaper_current, lightOfWallpaper()))
         // Whoever brought a wallpaper along keeps it, unless they choose another one here.
-        if (own.isEmpty() && style == null) style = HenshinWallpaper.HORIZON
-        return own + HenshinWallpaper.entries.map { Sky(it, it.title, it.light) }
+        if (own.isEmpty() && style == null) style = HenshinWallpaper.RIBBON
+        return own + HenshinWallpaper.entries.map { Sky(it, it.title, it.light(this)) }
     }
 
     private fun lightOfWallpaper(): Float =
@@ -161,7 +161,7 @@ class HenshinStyleActivity : HenshinPageActivity() {
     }
 
     private fun picture(sky: Sky, width: Int, height: Int, share: Float): Bitmap =
-        sky.style?.detail(display, width, height, share) ?: ownPicture(this, width, height)
+        sky.style?.detail(this, display, width, height, share) ?: ownPicture(this, width, height)
 
     /** Shaders that fill a card take a few frames, so that happens next to the page. */
     private fun paint(make: () -> Bitmap, use: (Bitmap) -> Unit) {
@@ -234,6 +234,9 @@ class HenshinStyleActivity : HenshinPageActivity() {
 
         private val saver = Executors.newSingleThreadExecutor()
 
+        /** Runs [work] after the wallpaper is saved. */
+        fun later(work: () -> Unit) = saver.execute(work)
+
         private fun settingsGlass(context: Context) =
             context
                 .createPackageContext(SETTINGS_PACKAGE, Context.CONTEXT_IGNORE_SECURITY)
@@ -264,8 +267,8 @@ class HenshinStyleActivity : HenshinPageActivity() {
 
         /** The wallpaper there will be, for the pages that follow. Not on the main thread. */
         fun chosenPicture(context: Context, width: Int, height: Int): Bitmap =
-            (style ?: HenshinWallpaper.HORIZON.takeIf { !HenshinWallpaper.isChosen(context) })
-                ?.detail(HenshinWallpaper.displaySize(context), width, height, 1f)
+            (style ?: HenshinWallpaper.RIBBON.takeIf { !HenshinWallpaper.isChosen(context) })
+                ?.detail(context, HenshinWallpaper.displaySize(context), width, height, 1f)
                 ?: ownPicture(context, width, height)
 
         /** The wallpaper that is there, cut like the others. */
@@ -293,11 +296,11 @@ class HenshinStyleActivity : HenshinPageActivity() {
             image.draw(canvas)
         }
 
-        /** What somebody gets who does not want to choose: our sky, unless there is another one. */
+        /** What somebody gets who does not want to choose: our glass, unless there is another one. */
         fun saveSuggested(context: Context) {
             saver.execute {
                 saveGlass(context, 50)
-                if (!HenshinWallpaper.isChosen(context)) HenshinWallpaper.HORIZON.apply(context)
+                if (!HenshinWallpaper.isChosen(context)) HenshinWallpaper.RIBBON.apply(context)
             }
         }
     }

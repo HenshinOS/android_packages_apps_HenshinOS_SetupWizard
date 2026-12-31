@@ -345,6 +345,11 @@
     <WizardAction
         id="style"
         wizard:uri="intent:#Intent;package=org.lineageos.setupwizard;action=org.lineageos.setupwizard.HENSHIN_STYLE;end">
+        <result wizard:action="look" />
+    </WizardAction>
+    <WizardAction
+        id="look"
+        wizard:uri="intent:#Intent;package=org.lineageos.setupwizard;action=org.lineageos.setupwizard.HENSHIN_LOOK;end">
         <result wizard:action="navigation" />
     </WizardAction>
     <WizardAction

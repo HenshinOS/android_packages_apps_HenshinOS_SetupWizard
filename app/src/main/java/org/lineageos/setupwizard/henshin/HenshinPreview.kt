@@ -23,6 +23,7 @@ internal object HenshinPreview {
             HenshinPaceActivity::class.java,
             HenshinAppearanceActivity::class.java,
             HenshinStyleActivity::class.java,
+            HenshinLookActivity::class.java,
             HenshinNavigationActivity::class.java,
             HenshinFinishActivity::class.java,
         )
